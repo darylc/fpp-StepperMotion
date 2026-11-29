@@ -523,7 +523,10 @@ MoveOutcome TmcAxis::runTo(int32_t xTarget, double rps, const char* label,
     while ((monotonicSeconds() - t0) < timeout) {
         std::this_thread::sleep_for(std::chrono::milliseconds(20));
 
-        if (abortRequested() || (m_preempt && m_preempt())) {
+        // m_preempt is called even during a rehome: it is also where the
+        // worker keeps its status snapshot current.
+        const bool preempted = m_preempt && m_preempt() && !m_inRehome;
+        if (abortRequested() || preempted) {
             interrupted = true;
             break;
         }
@@ -755,6 +758,13 @@ bool TmcAxis::seek(bool ccw, int travelFs, double overtravelDeg, double rps,
 bool TmcAxis::rehome(std::string& err,
                      const std::function<void(const std::string&)>& progress) {
     const RehomeConfig& r = m_cfg.rehome;
+
+    // A channel change does not cut a rehome short (see m_inRehome).
+    struct InRehome {
+        bool& f;
+        explicit InRehome(bool& b) : f(b) { f = true; }
+        ~InRehome() { f = false; }
+    } inRehome(m_inRehome);
 
     // The full travel is what the coarse pass must cover; restored at the
     // end because stage 3 seeks with travelFs 0. The commissioned range in
@@ -1023,10 +1033,11 @@ bool TmcAxis::attemptAutoRecover(std::string& why) {
 
     std::string rehomeErr;
     if (!rehome(rehomeErr, nullptr)) {
-        // Stop or a channel change is not a failed attempt: a show that cuts
-        // two rehomes short must not use up the budget. Callers treat it as
-        // a normal end and log nothing, so it is logged here.
-        if (!m_ref.homed && (abortRequested() || (m_preempt && m_preempt()))) {
+        // Stop is not a failed attempt: an operator who stops two rehomes
+        // must not use up the budget. Callers treat it as a normal end and
+        // log nothing, so it is logged here. (A channel change no longer
+        // interrupts a rehome; see m_inRehome.)
+        if (!m_ref.homed && abortRequested()) {
             m_autoRecoverAttempts--;
             LogInfo(VB_PLUGIN,
                     "%s: %s: automatic rehome did not finish (%s); position still unknown\n",

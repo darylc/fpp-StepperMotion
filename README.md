@@ -72,7 +72,8 @@ TMC5130A-BOB or TMC5160-BOB breakout boards (see [Boards](#boards)).
   *Park*, or fppd stopping mid-show) **drives home as soon as fppd starts**.
   A stepper with no valid position (never homed, or its driver lost power)
   does not move. *Rehome at startup* (off by default) makes a stepper rehome
-  into its stop at every fppd start instead.
+  into its stop at every fppd start instead, whether or not its stored
+  position is still valid.
 - **When fppd stops:** every stepper's coils are released, whatever its hold
   setting. A mechanism that is sprung or can be back-driven may move while
   fppd is down, and its stored position is then wrong until the next
@@ -81,13 +82,12 @@ TMC5130A-BOB or TMC5160-BOB breakout boards (see [Boards](#boards)).
 
 ## Sequencing it
 
-1. Make one model covering the plugin's **8 channels**, starting at the
-   channel set under Global settings → Channels: the model's channel 1 is
-   stepper slot 1, and so on. Always make all 8, so adding a stepper later
-   never moves another.
+1. The plugin reads **8 consecutive channels**, starting at the channel set
+   under Global settings → Channels: the first is stepper slot 1, and so on.
+   All 8 are always reserved, so adding a stepper later never moves another.
 2. On a stepper's channel, put **exactly the preset's value**, 0–255, for as
    long as the motion should run. Use an effect that sets a precise level,
-   and turn off anything that scales values on that model or its output:
+   and turn off anything that scales those channels' values:
    brightness, dimming curves, gamma. A channel carrying 9 or 11 instead of
    10 runs a different preset, or none.
 3. End with 0, or simply let the sequence end: either sends the stepper home.

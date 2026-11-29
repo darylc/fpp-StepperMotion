@@ -46,12 +46,12 @@ stored position 0; it never drives into the stop.</p>
 
 <h4>Sequencing it</h4>
 <ul>
-  <li>Make one model covering the 8 channels, starting where Global settings &rsaquo; Channels
-      says: the model's channel 1 is slot 1.
-      Make all 8, so adding a stepper never moves another.</li>
+  <li>The plugin reads 8 consecutive channels, starting where Global settings &rsaquo; Channels
+      says: the first is slot 1. All 8 are always reserved, so adding a stepper never moves
+      another.</li>
   <li>Put <b>exactly the preset's value</b> (0&ndash;255) on a stepper's channel for as long as
       the motion should run, with an effect that sets a precise level. Turn off brightness,
-      dimming curves and gamma for that model: 9 or 11 instead of 10 runs a different preset,
+      dimming curves and gamma for those channels: 9 or 11 instead of 10 runs a different preset,
       or none.</li>
   <li><b>Check what arrives:</b> while the sequence plays, each stepper's line in the Steppers
       card shows <code>ch &lt;channel&gt; = &lt;value&gt;</code> and the preset it is running.</li>
@@ -94,8 +94,8 @@ position against the driver chip and notices a driver reset; if either disagrees
 marked lost, and the stepper refuses to go to a position until it is rehomed. With <em>Auto-recover
 on demand</em> (on by default) that rehome happens by itself before the next move, giving up after
 a few failed attempts. A stepper still moving when fppd stops is marked lost too.
-<em>Rehome at startup</em> (off by default) rehomes at every fppd start, for a prop that should
-home itself at power-on.</p>
+<em>Rehome at startup</em> (off by default) rehomes at every fppd start, even when the stored
+position is still valid, for a prop that should home itself at power-on.</p>
 
 <h4>Troubleshooting</h4>
 <table class="table table-sm">

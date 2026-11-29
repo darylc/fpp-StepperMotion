@@ -258,7 +258,8 @@ public:
     bool abortRequested() const { return m_abortRequested || m_shuttingDown; }
 
     // An extra predicate the preset engine installs so a long move can be cut
-    // short when the channel value changes.
+    // short when the channel value changes. A rehome is never cut short by
+    // it (see m_inRehome).
     void setPreemptCheck(std::function<bool()> p) { m_preempt = std::move(p); }
 
     // consensus=false is a single read, for a display refresh taken while
@@ -325,6 +326,13 @@ private:
     // DMAX of the last programmed ramp: bounds waitUntilStopped().
     uint32_t m_rampAmax = 0;
     std::function<bool()> m_preempt;
+    // Set for the length of rehome(): runTo() still calls m_preempt (the
+    // worker refreshes its status snapshot there) but ignores its answer.
+    // Only Stop, shutdown or a driver fault end a rehome early. Whatever the
+    // channel asks for next needs the reference anyway (an interrupted
+    // rehome would only start again from scratch), so it is served once the
+    // rehome finishes. Only touched by this axis's own worker thread.
+    bool m_inRehome = false;
     bool m_coilsEnergised = false;
 };
 

@@ -304,10 +304,11 @@ struct RehomeConfig {
     // survey() reports the driver unhealthy (TmcAxis::attemptAutoRecover).
     bool autoRecoverOnDemand = true;
 
-    // Also rehome once, unattended, right after the worker thread starts
-    // with no valid reference -- for a prop that must be at a known
-    // position before the show can use it. Off by default: startup is the
-    // one case that moves the shaft with nobody watching or having asked.
+    // Also rehome once, unattended, right after the worker thread starts --
+    // every start, even when a persisted reference survived the restart --
+    // for a prop that must start from a freshly found stop. Off by default:
+    // startup is the one case that moves the shaft with nobody watching or
+    // having asked.
     bool autoRecoverAtStartup = false;
 
     // Give up after this many consecutive failed on-demand attempts and

@@ -800,14 +800,16 @@ void AxisWorker::executeJob(const Job& job) {
 // ----------------------------------------------------------- main loop --
 
 // Startup homing is opt-in and runs at most once, so unlike
-// attemptAutoRecover() it does not consult autoRecoverMaxAttempts.
+// attemptAutoRecover() it does not consult autoRecoverMaxAttempts. It runs
+// whether or not a persisted reference survived the restart: a prop that
+// homes at power-on should start every show from a freshly found stop, not
+// from a position it last knew before fppd went down.
 void AxisWorker::maybeAutoHomeAtStartup() {
     if (!m_cfg.rehome.autoRecoverAtStartup)
         return;
 
     std::string why;
-    if (m_axis.referenceValid(why))
-        return; // a persisted reference survived the restart; nothing to do
+    const bool hadReference = m_axis.referenceValid(why);
 
     std::string gateErr;
     if (!m_axis.gates(gateErr)) {
@@ -818,10 +820,14 @@ void AxisWorker::maybeAutoHomeAtStartup() {
         return;
     }
 
-    LogInfo(VB_PLUGIN,
-            "%s: %s: no valid position reference at startup (%s) -- rehoming "
-            "automatically\n",
-            LOGPFX, m_cfg.name.c_str(), why.c_str());
+    if (hadReference)
+        LogInfo(VB_PLUGIN, "%s: %s: rehoming at startup\n", LOGPFX,
+                m_cfg.name.c_str());
+    else
+        LogInfo(VB_PLUGIN,
+                "%s: %s: rehoming at startup (no valid position reference: "
+                "%s)\n",
+                LOGPFX, m_cfg.name.c_str(), why.c_str());
     setActivity("rehoming (startup)");
     std::string err;
     // No manual job is open for progress to belong to; rehome() logs each

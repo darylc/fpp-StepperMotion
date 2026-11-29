@@ -239,7 +239,7 @@ function tmcRehomeRows($scope, $i)
                 tmcSwitch('rehome.autoRecoverOnDemand'))
             . tmcRow('Give up after (attempts)', 'How many consecutive automatic rehome attempts to allow before leaving the reference lost and waiting for a manual Rehome, so a chip that keeps resetting does not grind into the stop forever. Resets the moment any reference is established. Commonly 2&ndash;3.',
                 tmcNum('rehome.autoRecoverMaxAttempts', 'min="1" max="10" step="1"'))
-            . tmcRow('Rehome at startup', 'Also rehome once, unattended, right after fppd starts a stepper, if there is no valid reference already &mdash; for a prop that is expected to be at a known position before the show can use it. Off by default: unlike the setting above, this can move the shaft with nobody having asked for it this time.',
+            . tmcRow('Rehome at startup', 'Also rehome once, unattended, every time fppd starts a stepper &mdash; even if its stored position survived the restart &mdash; for a prop that should find its stop afresh before the show can use it. Off by default: unlike the setting above, this can move the shaft with nobody having asked for it this time.',
                 tmcSwitch('rehome.autoRecoverAtStartup'));
     } else {
         $rows .= tmcRow('Homing direction', 'Which way Rehome turns to find the stop. While a home is recorded, Rehome follows the direction that home was actually approached in; this setting is what it falls back on once that is lost. Set Home works the direction out from the way you jogged into the stop and saves it here, and Set Far Limit offers to flip it if the far end turns out to be on the wrong side of home.',

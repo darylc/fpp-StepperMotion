@@ -209,8 +209,8 @@ private:
     void maybeRefreshSnapshot(bool moving);
     void setActivity(const std::string& s);
     // Runs once at the top of run(): rehomes unattended if
-    // RehomeConfig::autoRecoverAtStartup is set and there is no valid
-    // reference. TmcAxis::attemptAutoRecover is the on-demand counterpart.
+    // RehomeConfig::autoRecoverAtStartup is set, valid reference or not.
+    // TmcAxis::attemptAutoRecover is the on-demand counterpart.
     void maybeAutoHomeAtStartup();
 
     // The hold countdown (AxisConfig::holdSeconds): releases the coils in
